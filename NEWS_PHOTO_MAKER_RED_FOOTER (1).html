@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MD KAIF NEWS PHOTO MAKER</title>
+<style>
+:root{--bg:#080e1c;--panel:#111d32;--line:#2b4162;--gold:#ffd22a;--muted:#9eafca}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -15%,#1c3765,#080e1c 55%);color:#f5f7ff;font:14px/1.45 Arial, sans-serif}
+header{position:sticky;top:0;z-index:5;background:#081326f2;border-bottom:1px solid var(--line);padding:13px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-weight:900;letter-spacing:.5px;font-size:17px}.brand small{display:block;color:var(--gold);font-size:10px;letter-spacing:2px}
+.pill{border:1px solid #345078;border-radius:30px;padding:7px 11px;color:#c6d6f1;font-size:11px}
+button,.filebtn{border:0;border-radius:8px;padding:10px 13px;font-weight:800;cursor:pointer;background:#294568;color:#fff}button:hover{filter:brightness(1.15)}.primary{background:linear-gradient(135deg,#ffdc39,#f29a00);color:#171717}.export{background:linear-gradient(135deg,#ff3345,#a5001c)}
+.layout{max-width:1600px;margin:auto;padding:14px;display:grid;grid-template-columns:255px minmax(300px,1fr) 310px;gap:14px;align-items:start}
+.panel{background:linear-gradient(180deg,#13213a,#0d1729);border:1px solid var(--line);border-radius:13px;overflow:hidden;box-shadow:0 12px 30px #0004}
+.panelhead{padding:13px 14px;border-bottom:1px solid var(--line);font-weight:900;display:flex;justify-content:space-between}
+.panelbody{padding:12px}.template-list{display:grid;gap:8px}
+.template{width:100%;display:flex;align-items:center;gap:10px;text-align:left;border:1px solid #2c4160;background:#0d192d;color:white;padding:8px;border-radius:9px}
+.template.active{border:2px solid var(--gold);background:#1c2e4c}.thumb{width:52px;height:58px;flex:none;border-radius:5px;border:1px solid #8cb8e8;overflow:hidden;position:relative;background:linear-gradient(145deg,#e42d3c 0 22%,#071a3d 22% 68%,#f5bd22 68%)}
+.thumb:before{content:"";position:absolute;inset:20% 10% 35%;background:linear-gradient(135deg,#49baff,#142a56);border:1px solid white}
+.thumb:after{content:"";position:absolute;left:0;right:0;bottom:8%;height:20%;background:#b50018}
+.template b{display:block;font-size:12px}.template small{display:block;color:var(--muted);font-size:10px;margin-top:3px}
+.center{min-width:0}.previewtop{padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line)}
+.previewarea{min-height:560px;padding:16px;background:radial-gradient(ellipse,#1a2c4b,#070d18 72%);display:flex;align-items:center;justify-content:center}
+.canvaswrap{max-width:100%;max-height:calc(100vh - 155px);padding:4px;border:1px solid #46719c;background:linear-gradient(135deg,#9bdcff,#174b88,#ffd21c);border-radius:8px;box-shadow:0 0 12px #168bff55}
+canvas{display:block;max-width:100%;max-height:calc(100vh - 165px);width:auto;height:auto;background:#081326;border-radius:4px}
+.section{padding:12px 0;border-bottom:1px solid #263957}.section:first-child{padding-top:0}.section:last-child{border:0}
+h3{font-size:11px;color:var(--gold);letter-spacing:1px;margin:0 0 9px}
+label{display:block;font-size:11px;color:#bdcbe2;margin:9px 0 5px}
+input[type=text],textarea,select,input[type=number]{width:100%;background:#081326;color:white;border:1px solid #344c70;border-radius:7px;padding:9px;font:12px Arial}
+textarea{min-height:58px;resize:vertical}input[type=file]{width:100%;font-size:11px;color:#b9c9e1}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.hint{font-size:10px;color:#92a7c7;margin-top:6px}.actions{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:1100px){.layout{grid-template-columns:220px 1fr}.right{grid-column:1/-1}.right .panelbody{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}}
+@media(max-width:700px){header{padding:10px}.pill{display:none}.layout{display:flex;flex-direction:column;padding:8px}.layout>aside,.center{width:100%}.template-list{grid-template-columns:repeat(2,minmax(0,1fr))}.template{gap:6px;padding:6px}.thumb{width:38px;height:48px}.previewarea{min-height:350px;padding:8px}.canvaswrap{max-height:58vh}canvas{max-height:57vh}.right .panelbody{display:block}}
+</style></head>
+<body>
+<header><div class="brand">📰 MD KAIF NEWS PHOTO MAKER<small>PROFESSIONAL NEWS POSTER STUDIO</small></div><div class="actions"><span class="pill">● OFFLINE PHOTO EDITOR</span><button class="primary" id="refresh">↻ PREVIEW</button><button class="export" id="download">⬇ DOWNLOAD PNG</button></div></header>
+<div class="layout">
+<aside class="panel"><div class="panelhead">🎨 20 PHOTO TEMPLATES <span>20</span></div><div class="panelbody"><div class="template-list" id="templates"></div><p class="hint">हर टेम्पलेट का लेआउट, रंग और फोटो की जगह अलग रखी गई है।</p></div></aside>
+<main class="center panel"><div class="previewtop"><div><b id="templateTitle">01 • BREAKING FLASH</b><div class="hint">Live poster preview • PNG export</div></div><div class="actions"><button id="fit">FIT</button></div></div><div class="previewarea"><div class="canvaswrap"><canvas id="poster" width="1080" height="1350"></canvas></div></div><div class="panelbody hint">डाउनलोड होने वाली PNG फाइल हाई-रेजोल्यूशन 1080px या 1920px चौड़ाई में बनेगी।</div></main>
+<aside class="panel right"><div class="panelhead">⚙️ POSTER CONTENT</div><div class="panelbody">
+<div class="section"><h3>01 • BRAND LOGO</h3><label>अपना Logo Upload करें</label><input id="logo" type="file" accept="image/*"><label>Channel / Studio Name</label><input id="brand" type="text" value="MD KAIF NEWS STUDIO"><label>Logo Position</label><select id="logoPos"><option value="left">ऊपर बाईं ओर</option><option value="right">ऊपर दाईं ओर</option><option value="center">ऊपर बीच में</option></select></div>
+<div class="section"><h3>02 • PHOTO / TEXT BOXES</h3><label>कितने बॉक्स चाहिए?</label><select id="photoCount"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select><p class="hint">हर बॉक्स में फोटो या टेक्स्ट चुनें। दोनों को अलग-अलग बॉक्स में लगा सकते हैं।</p><div id="slots"></div><label>Photo Fit Mode</label><select id="fitMode"><option value="contain">AUTO FIT — पूरी फोटो</option><option value="cover">FILL — बॉक्स भरें</option></select><button id="clear">CLEAR BOXES</button></div>
+<div class="section"><h3>03 • NEWS TEXT</h3><label>Category / Tag</label><input id="category" type="text" value="BREAKING NEWS"><label>Main Headline</label><textarea id="headline">देश की सबसे बड़ी खबर</textarea><label>Sub Headline / Summary (बॉक्स में लंबी खबर भी लिखें)</label><textarea id="summary">यहाँ खबर की पूरी जानकारी और मुख्य अपडेट लिखें।</textarea><label>Extra Line / Location</label><input id="extra" type="text" value="NEW DELHI | INDIA"><label>Footer / Source</label><input id="footer" type="text" value="MD KAIF NEWS STUDIO"></div>
+<div class="section"><h3>04 • SIZE & COLORS</h3><label>Poster Format</label><select id="format"><option value="portrait">Portrait 4:5 — Social Post</option><option value="story">Vertical 9:16 — Story / Reel Cover</option><option value="landscape">Landscape 16:9 — YouTube / News</option><option value="square">Square 1:1 — Social Media</option></select><div class="grid2"><div><label>Primary Color</label><input id="primaryColor" type="color" value="#d71920"></div><div><label>Accent Color</label><input id="accentColor" type="color" value="#ffd21c"></div></div><label>Text Alignment</label><select id="align"><option value="left">Left</option><option value="center">Center</option></select><div class="grid2"><button id="reset" type="button">RESET TEXT</button><button id="clearPhotos" type="button">CLEAR PHOTOS</button></div></div>
+</div></aside></div>
+<script>
+const $=id=>document.getElementById(id), c=$('poster'),ctx=c.getContext('2d');
+const names=['Breaking Flash','Editorial Journal','Photo Mosaic','Cinema Dark','World Dispatch','Live Bulletin','Minimal Facts','Sports Arena','Investigation','Election Special','Diagonal Express','Split Screen','News Grid','Royal Gold','Vertical Desk','Flash Columns','Paper Report','Neon Pulse','Photo Journal','Special Edition'];
+// Each design has its own composition, header/footer placement and accent treatment.
+const themes=[
+['#a70b19','#ffd22a',0,0],['#eee7d9','#9d2923',1,1],['#10254a','#4acaff',2,2],['#10121b','#e5b65a',3,3],['#073b61','#54d9e8',4,4],['#142c61','#ffca28',5,5],['#f1f3f5','#2259a8',6,1],['#143829','#b9ef40',7,2],['#191919','#ffcf24',8,3],['#f4e7cf','#c13b29',9,1],['#6d1034','#ffae42',10,0],['#182c49','#ff595e',11,4],['#24304a','#a6b9ff',12,2],['#38250f','#f3c75b',13,3],['#112a42','#52e3bc',14,5],['#9d241c','#ffdc8b',15,0],['#f4f0e6','#245477',16,1],['#171333','#e26cff',17,3],['#1c3540','#ffb36b',18,4],['#35203c','#f8c45c',19,5]];
+let selected=0,logo=null,slots=Array.from({length:7},()=>({type:'photo',image:null,text:'',fit:'contain',token:0}));
+const val=id=>$(id).value;
+function rect(x,y,w,h,fill){ctx.fillStyle=fill;ctx.fillRect(x,y,w,h)}
+function gradient(x,y,w,h,a,b){let g=ctx.createLinearGradient(x,y,x+w,y+h);g.addColorStop(0,a);g.addColorStop(1,b);return g}
+function label(t,x,y,size,color,align='left',max=1000){ctx.save();ctx.font=`900 ${size}px Arial, sans-serif`;ctx.textAlign=align;ctx.textBaseline='middle';ctx.fillStyle=color;ctx.fillText(t,x,y,max);ctx.restore()}
+function lines(t,width,size){ctx.font=`800 ${size}px Arial, sans-serif`;let out=[];for(let para of String(t).split('\n')){let line='';for(let word of para.split(/\s+/)){let test=line?line+' '+word:word;if(ctx.measureText(test).width<=width){line=test;continue}if(line){out.push(line);line=''}if(ctx.measureText(word).width<=width){line=word;continue}let parts=typeof Intl.Segmenter==='function'?[...new Intl.Segmenter('hi',{granularity:'grapheme'}).segment(word)].map(v=>v.segment):Array.from(word);for(let ch of parts){if(line&&ctx.measureText(line+ch).width>width){out.push(line);line=''}line+=ch}}out.push(line)}return out}
+// Fit all text inside its own rectangle; no fixed two-line limit.
+function typeset(t,x,y,w,h,base,color,align='left',three=false){if(!t||w<=0||h<=0)return;ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();let size=base,ls;for(let i=0;i<100;i++){ls=lines(t,w-8,size);if(ls.length*size*1.24<=h-6)break;size*=.92}let lh=size*1.24,top=y+(h-ls.length*lh)/2;ctx.textAlign=align;ctx.textBaseline='middle';ctx.font=`800 ${size}px Arial, sans-serif`;let tx=align==='center'?x+w/2:align==='right'?x+w-4:x+4;ls.forEach((l,i)=>{let yy=top+(i+.5)*lh;if(three){ctx.fillStyle='#0009';ctx.fillText(l,tx+2,yy+3,w-8);ctx.fillStyle='#0006';ctx.fillText(l,tx+1,yy+1,w-8)}ctx.fillStyle=color;ctx.fillText(l,tx,yy,w-8)});ctx.restore()}
+function imageBox(im,x,y,w,h,mode){ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();rect(x,y,w,h,'#20334c');if(im){let cover=Math.max(w/im.width,h/im.height),dw=im.width*cover,dh=im.height*cover;ctx.save();ctx.filter='blur(24px) brightness(.72) saturate(1.25)';ctx.drawImage(im,x+(w-dw)/2-24,y+(h-dh)/2-24,dw+48,dh+48);ctx.restore();let k=mode==='cover'?cover:Math.min(w/im.width,h/im.height);ctx.drawImage(im,x+(w-im.width*k)/2,y+(h-im.height*k)/2,im.width*k,im.height*k)}ctx.restore()}
+function box(i,x,y,w,h,accent){let s=slots[i];if(!s||w<1||h<1)return;ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();if(s.type==='text'){rect(x,y,w,h,gradient(x,y,w,h,'#142b49','#070e1d'));rect(x,y,Math.max(4,w*.018),h,accent);let pad=Math.max(10,w*.055);typeset(s.text||'यहाँ खबर लिखें',x+pad,y+pad,w-2*pad,h-2*pad,Math.min(w*.09,h*.13),'#fff','left',true)}else{imageBox(s.image,x,y,w,h,s.fit||val('fitMode'));if(!s.image)label('PHOTO '+(i+1),x+w/2,y+h/2,Math.min(w*.1,30),'#a9c5e6','center',w*.9)}ctx.restore();ctx.strokeStyle=accent;ctx.lineWidth=2;ctx.strokeRect(x+1,y+1,w-2,h-2)}
+// Rectangles in a normalized content region; variants include hero, grid, columns, strips and asymmetric splits.
+function layout(n,style){let out=[];const add=(x,y,w,h)=>out.push([x,y,w,h]);if(n===1){add(0,0,1,1);return out}let mode=style%10;
+if(mode===0||mode===3||mode===8){let split=mode===3?.60:.68;add(0,0,1,split);for(let i=1;i<n;i++)add((i-1)/(n-1),split,1/(n-1),1-split)}
+else if(mode===1||mode===4||mode===7){let split=mode===4?.58:.62;add(0,0,split,1);for(let i=1;i<n;i++)add(split,(i-1)/(n-1),1-split,1/(n-1))}
+else if(mode===5){let split=.35;add(0,0,split,1);for(let i=1;i<n;i++)add(split,(i-1)/(n-1),1-split,1/(n-1))}
+else {let cols=mode===6?1:mode===9?2:Math.ceil(Math.sqrt(n));let rows=Math.ceil(n/cols);for(let i=0;i<n;i++){let row=Math.floor(i/cols),col=i%cols,remaining=Math.min(cols,n-row*cols);add(col/remaining,row/rows,1/remaining,1/rows)}}
+if(style>=10){if(style%2===0)out=out.map(([x,y,w,h])=>[1-x-w,y,w,h]);else out=out.map(([x,y,w,h])=>[x,1-y-h,w,h]);}return out}
+function draw(){let sizes={portrait:[1080,1350],story:[1080,1920],landscape:[1920,1080],square:[1080,1080]},sz=sizes[val('format')];if(c.width!==sz[0]||c.height!==sz[1]){c.width=sz[0];c.height=sz[1]}let w=c.width,h=c.height,s=selected,[base,accent,kind,chrome]=themes[s],p=val('primaryColor'),a=val('accentColor'); // custom colors accent the selected theme
+let pad=Math.round(Math.min(w,h)*.025),gap=Math.round(Math.min(w,h)*.012),X=pad,Y=pad,W=w-2*pad,H=h-2*pad;
+rect(0,0,w,h,gradient(0,0,w,h,base,'#101c30'));let first=slots.find(v=>v.type==='photo'&&v.image);if(first){ctx.save();ctx.globalAlpha=.32;imageBox(first.image,0,0,w,h,'cover');ctx.restore()}
+// Frame stays entirely inside the exported canvas.
+ctx.strokeStyle=accent;ctx.lineWidth=3;ctx.strokeRect(pad*.4,pad*.4,w-pad*.8,h-pad*.8);
+let header=H*(chrome===2?.10:.13),footer=H*.07,headline=H*.15,body=H-header-footer-headline-3*gap;
+let top=Y,foot=Y+H-footer,hy=top,fy=foot,contentY=top+header+gap,headY=foot-headline-gap;
+if(chrome===1){hy=top;headY=top+header+gap;contentY=headY+headline+gap;body=foot-contentY-gap}
+if(chrome===2){hy=top;headY=foot-headline-gap;contentY=top+header+gap;body=headY-contentY-gap}
+if(chrome===3){hy=top;headY=top+header+gap;contentY=headY+headline+gap;body=foot-contentY-gap}
+if(chrome===4){hy=top;headY=foot-headline-gap;contentY=top+header+gap;body=headY-contentY-gap;fy=foot}
+if(chrome===5){hy=top;headY=top+header+gap;contentY=headY+headline+gap;body=foot-contentY-gap}
+let light=[1,6,9,16].includes(s),ink=light?'#171d28':'#fff';
+// Distinct mastheads: ribbons, paper, tabs, side accents, split blocks, stacked strips.
+rect(X,hy,W,header,light?'#f6f1e7':gradient(X,hy,W,header,base,'#101b2d'));
+if(chrome===0)rect(X,hy+header-7,W,7,accent);
+if(chrome===1){rect(X,hy,W,7,base);rect(X,hy+header-4,W,4,base)}
+if(chrome===2)rect(X,hy,W*.32,header,base);
+if(chrome===3)rect(X,hy,10,header,accent);
+if(chrome===4)rect(X,hy+header-10,W*.65,10,accent);
+if(chrome===5)rect(X,hy,W,9,accent);
+// Reserve independent logo, brand and category zones, including center logo.
+let lp=val('logoPos'), logoZone=W*.17, insetLogo=8, lh=header*.68,lw=logoZone-2*insetLogo;
+let lx=lp==='left'?X+insetLogo:lp==='right'?X+W-logoZone+insetLogo:X+(W-logoZone)/2+insetLogo;
+let ly=hy+(header-lh)/2;
+if(logo){let k=Math.min(lw/logo.width,lh/logo.height);lw=logo.width*k;lh=logo.height*k;lx=lp==='left'?X+(logoZone-lw)/2:lp==='right'?X+W-logoZone+(logoZone-lw)/2:X+(W-lw)/2;ly=hy+(header-lh)/2;ctx.drawImage(logo,lx,ly,lw,lh)}else{rect(lx,ly,lw,lh,base);label('MK',lx+lw/2,ly+lh/2,Math.min(lh*.35,lw*.35),'#fff','center',lw*.9)}
+let brandX,brandW,tagX,tagW;
+if(lp==='center'){brandX=X+8;brandW=W*.40-12;tagX=X+W*.60;tagW=W*.40-8}
+else if(lp==='right'){brandX=X+8;brandW=W*.48-12;tagX=X+W*.48;tagW=W*.35-8}
+else{brandX=X+logoZone+6;brandW=W*.39-8;tagX=X+W*.57;tagW=W*.43-8}
+typeset(val('brand'),brandX,hy+5,brandW,header-10,header*.24,ink,'left',true);
+// Red news tag only; keep the rest of the masthead unchanged.
+rect(tagX,hy+header*.16,tagW,header*.68,gradient(tagX,hy,tagW,header,'#e51b2a','#a80716'));
+typeset(val('category'),tagX+4,hy+header*.16+2,tagW-8,header*.68-4,header*.22,'#fff','center',true);
+let n=Number(val('photoCount')),rs=layout(n,s);rs.forEach(([x,y,b,d],i)=>{let xx=X+x*W+gap/2,yy=contentY+y*body+gap/2,ww=b*W-gap,hh=d*body-gap;box(i,xx,yy,ww,hh,accent)});
+rect(X,headY,W,headline,light?'#f6f1e7':gradient(X,headY,W,headline,base,'#111c30'));rect(X,headY,chrome%2?9:W,chrome%2?headline:6,accent);
+let inset=15,hh=headline*.56;
+// Red headline ribbon; summary and all other areas retain their original styling.
+rect(X,headY+6,W,hh-5,gradient(X,headY,W,hh,'#e51b2a','#a80716'));
+typeset(val('headline'),X+inset,headY+6,W-2*inset,hh-5,Math.min(w*.055,headline*.38),'#fff',val('align'),true);typeset(val('summary'),X+inset,headY+hh,W-2*inset,headline-hh-4,Math.min(w*.027,headline*.20),ink,val('align'));
+rect(X,fy,W,footer,gradient(X,fy,W,footer,'#e51b2a','#a80716'));rect(X,fy,W,4,accent);typeset(val('extra')+'  •  '+val('footer'),X+12,fy+4,W-24,footer-6,footer*.34,'#fff','center');
+}
+function load(file,cb){if(!file)return;let u=URL.createObjectURL(file),im=new Image();im.onload=()=>{cb(im);URL.revokeObjectURL(u);draw()};im.onerror=()=>{URL.revokeObjectURL(u);alert('फोटो लोड नहीं हुई।')};im.src=u}
+function controls(){let root=$('slots');root.innerHTML='';for(let i=0;i<Number(val('photoCount'));i++){let s=slots[i],d=document.createElement('div');d.className='section';d.innerHTML=`<h3>BOX ${i+1}</h3><select class="kind"><option value="photo">PHOTO — फोटो</option><option value="text">TEXT — खबर लिखें</option></select><input class="file" type="file" accept="image/*"><textarea class="copy" placeholder="इस बॉक्स में पूरी खबर लिखें"></textarea><select class="fit"><option value="contain">Auto fit</option><option value="cover">Fill</option></select>`;root.appendChild(d);let kind=d.querySelector('.kind'),file=d.querySelector('.file'),copy=d.querySelector('.copy'),fit=d.querySelector('.fit');kind.value=s.type;copy.value=s.text;fit.value=s.fit;function show(){file.style.display=fit.style.display=s.type==='photo'?'block':'none';copy.style.display=s.type==='text'?'block':'none'}show();kind.onchange=()=>{s.type=kind.value;show();draw()};copy.oninput=()=>{s.text=copy.value;draw()};fit.onchange=()=>{s.fit=fit.value;draw()};file.onchange=()=>{let token=++s.token;load(file.files[0],im=>{if(token===s.token)s.image=im})}}}
+names.forEach((n,i)=>{let b=document.createElement('button');b.className='template'+(i===0?' active':'');b.innerHTML=`<span class="thumb" style="background:linear-gradient(145deg,${themes[i][0]},${themes[i][1]})"></span><span><b>${String(i+1).padStart(2,'0')} • ${n}</b><small>अलग न्यूज़ लेआउट</small></span>`;b.onclick=()=>{selected=i;document.querySelectorAll('.template').forEach((v,j)=>v.classList.toggle('active',i===j));$('templateTitle').textContent=String(i+1).padStart(2,'0')+' • '+n;draw()};$('templates').appendChild(b)});
+$('logo').onchange=e=>load(e.target.files[0],im=>logo=im);$('photoCount').onchange=()=>{controls();draw()};$('fitMode').onchange=()=>{slots.forEach(s=>s.fit=val('fitMode'));controls();draw()};
+['brand','logoPos','category','headline','summary','extra','footer','format','primaryColor','accentColor','align'].forEach(id=>$(id).addEventListener('input',draw));
+$('refresh').onclick=draw;$('fit').onclick=draw;$('clear').onclick=()=>{slots=Array.from({length:7},()=>({type:'photo',image:null,text:'',fit:val('fitMode'),token:0}));controls();draw()};
+$('clearPhotos').onclick=()=>{slots.forEach(v=>{v.image=null;v.token++});controls();draw()};
+$('reset').onclick=()=>{$('category').value='BREAKING NEWS';$('headline').value='देश की सबसे बड़ी खबर';$('summary').value='यहाँ खबर की पूरी जानकारी और मुख्य अपडेट लिखें।';$('extra').value='NEW DELHI | INDIA';$('footer').value='MD KAIF NEWS STUDIO';draw()};
+$('download').onclick=()=>{draw();c.toBlob(blob=>{if(!blob){alert('PNG export नहीं हो पाया।');return}let a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download='NEWS-POSTER.png';a.click();setTimeout(()=>URL.revokeObjectURL(u),1500)},'image/png')};controls();draw();
+</script></body></html>
